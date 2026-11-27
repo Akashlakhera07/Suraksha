@@ -721,6 +721,75 @@
                 padding: 10px;
             }
         }
+        /* ===== Live conditions: weather + earthquakes (data from /api/weather and /api/earthquakes) ===== */
+        .lc { margin-top: 28px; }
+        .lc-title { font-size: 18px; font-weight: 700; color: #0F172A; margin: 0 0 14px; }
+        .lc-grid { display: grid; grid-template-columns: minmax(280px, 5fr) 7fr; gap: 16px; align-items: stretch; }
+        @media (max-width: 800px) { .lc-grid { grid-template-columns: 1fr; } }
+        .lc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+        /* weather card: background follows the real conditions */
+        .lc-weather {
+            --wx-from: #475569; --wx-to: #64748B;
+            color: #fff; border-radius: 14px; padding: 20px 22px;
+            background: linear-gradient(160deg, var(--wx-from), var(--wx-to));
+            display: flex; flex-direction: column; gap: 14px;
+            transition: background 0.4s ease;
+        }
+        .lc-theme-clear  { --wx-from: #1E40AF; --wx-to: #2563EB; }
+        .lc-theme-cloudy { --wx-from: #334155; --wx-to: #475569; }
+        .lc-theme-fog    { --wx-from: #475569; --wx-to: #64748B; }
+        .lc-theme-rain   { --wx-from: #1E3A8A; --wx-to: #334155; }
+        .lc-theme-storm  { --wx-from: #1E1B4B; --wx-to: #4338CA; }
+        .lc-wx-head { display: flex; justify-content: flex-end; }
+        .lc-select {
+            font: inherit; font-size: 13px; font-weight: 600; color: #fff; cursor: pointer;
+            background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 999px; padding: 6px 14px;
+        }
+        .lc-select option { color: #0F172A; background: #fff; }
+        .lc-select:focus-visible, .lc-eq:focus-visible { outline: 3px solid #93C5FD; outline-offset: 2px; }
+        .lc-wx-main { display: flex; align-items: center; gap: 16px; }
+        .lc-wx-icon { font-size: 54px; line-height: 1; }
+        .lc-wx-temp { font-size: 56px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+        .lc-wx-cond { font-size: 15px; margin-top: 4px; color: rgba(255, 255, 255, 0.92); }
+        .lc-wx-stats { display: flex; gap: 28px; flex-wrap: wrap; }
+        .lc-k { display: block; font-size: 12px; color: rgba(255, 255, 255, 0.8); }
+        .lc-v { display: block; font-size: 17px; font-weight: 600; }
+        .lc-meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .lc-meter i { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.25); }
+        .lc-meter.lvl-1 i:nth-child(-n+1) { background: #4ADE80; }
+        .lc-meter.lvl-2 i:nth-child(-n+2) { background: #FBBF24; }
+        .lc-meter.lvl-3 i:nth-child(-n+3) { background: #F87171; }
+        .lc-risk { font-size: 15px; font-weight: 700; margin-top: -6px; }
+        .lc-advice { font-size: 13px; line-height: 1.45; color: rgba(255, 255, 255, 0.92); margin: 0; }
+        .lc-foot { font-size: 11.5px; color: rgba(255, 255, 255, 0.75); margin: auto 0 0; }
+
+        /* earthquake card */
+        .lc-quakes { background: #fff; border-radius: 14px; padding: 20px 22px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07); display: flex; flex-direction: column; }
+        .lc-quakes-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+        .lc-quakes-head h3 { font-size: 15px; font-weight: 700; color: #0F172A; margin: 0; }
+        .lc-quakes-region { font-size: 12px; color: #64748B; }
+        .lc-eq {
+            --sev: #2563EB; --sev-text: #1D4ED8;
+            display: flex; gap: 14px; align-items: center; padding: 12px 0;
+            border-bottom: 1px solid #E2E8F0; text-decoration: none; color: inherit;
+        }
+        .lc-eq:last-of-type { border-bottom: none; }
+        a.lc-eq:hover .lc-eq-place { text-decoration: underline; }
+        .lc-eq.sev-mid  { --sev: #F59E0B; --sev-text: #B45309; }
+        .lc-eq.sev-high { --sev: #DC2626; --sev-text: #B91C1C; }
+        .lc-eq-mag { min-width: 50px; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; color: var(--sev-text); font-variant-numeric: tabular-nums; }
+        .lc-eq-body { flex: 1; min-width: 0; }
+        .lc-eq-place { display: block; font-size: 14px; font-weight: 600; color: #0F172A; overflow-wrap: anywhere; }
+        .lc-eq-meta { display: block; font-size: 12px; color: #64748B; margin: 2px 0 7px; }
+        .lc-eq-bar { display: block; height: 6px; border-radius: 999px; background: #E2E8F0; overflow: hidden; }
+        .lc-eq-bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--sev); transition: width 0.7s ease; }
+        .lc-empty { font-size: 13px; color: #475569; padding: 14px 0; }
+        .lc-quakes .lc-foot { color: #64748B; }
+        @media (prefers-reduced-motion: reduce) {
+            .lc-weather, .lc-eq-bar i { transition: none; }
+        }
     </style>
 </head>
 
@@ -1014,6 +1083,50 @@
                 </div>
 
             </div>
+            <!-- Live conditions: both cards call our own REST API (/api/weather, /api/earthquakes) -->
+            <section class="lc" aria-labelledby="lcTitle">
+                <h2 class="lc-title" id="lcTitle">Live conditions</h2>
+                <div class="lc-grid">
+
+                    <article class="lc-weather lc-theme-fog" id="wxCard" aria-live="polite">
+                        <div class="lc-wx-head">
+                            <label class="lc-sr" for="wxCity">City</label>
+                            <select id="wxCity" class="lc-select">
+                                <option>Bhopal</option>
+                                <option>Delhi</option>
+                                <option>Mumbai</option>
+                                <option>Chennai</option>
+                                <option>Kolkata</option>
+                            </select>
+                        </div>
+                        <div class="lc-wx-main">
+                            <div class="lc-wx-icon" id="wxIcon" aria-hidden="true">🌤️</div>
+                            <div>
+                                <div class="lc-wx-temp" id="wxTemp">--°</div>
+                                <div class="lc-wx-cond" id="wxCond">Loading weather…</div>
+                            </div>
+                        </div>
+                        <div class="lc-wx-stats">
+                            <div><span class="lc-k">Wind</span><span class="lc-v" id="wxWind">--</span></div>
+                            <div><span class="lc-k">Rain in the next 3 days</span><span class="lc-v" id="wxRain">--</span></div>
+                        </div>
+                        <div class="lc-meter" id="wxMeter" role="img" aria-label="Rain risk meter"><i></i><i></i><i></i></div>
+                        <div class="lc-risk" id="wxRisk"></div>
+                        <p class="lc-advice" id="wxAdvice"></p>
+                        <p class="lc-foot" id="wxFoot"></p>
+                    </article>
+
+                    <article class="lc-quakes" aria-live="polite">
+                        <div class="lc-quakes-head">
+                            <h3>Recent earthquakes</h3>
+                            <span class="lc-quakes-region" id="eqRegion"></span>
+                        </div>
+                        <div id="eqList"><div class="lc-empty">Loading earthquakes…</div></div>
+                        <p class="lc-foot" id="eqFoot"></p>
+                    </article>
+
+                </div>
+            </section>
         </main>
     </div>
 
@@ -1034,6 +1147,151 @@
             label.textContent = pct + '%';
         }, 300);
     }) ();
+    </script>
+    <script>
+        // Live conditions. Both cards read our own REST API. textContent is used
+        // for every value because the data comes from external services.
+        (function () {
+            var $ = function (id) { return document.getElementById(id); };
+
+            function clock(iso) {
+                var d = new Date(iso);
+                return isNaN(d.getTime()) ? '' : d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+            }
+            function ago(iso) {
+                var s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+                if (s < 3600) return Math.max(1, Math.round(s / 60)) + ' min ago';
+                if (s < 86400) return Math.round(s / 3600) + ' h ago';
+                return Math.round(s / 86400) + ' d ago';
+            }
+
+            /* ---------------- weather ---------------- */
+            var THEMES = {
+                'Clear sky':     ['clear',  '☀️'],
+                'Partly cloudy': ['clear',  '⛅'],
+                'Cloudy':        ['cloudy', '☁️'],
+                'Fog':           ['fog',    '🌫️'],
+                'Drizzle':       ['rain',   '🌦️'],
+                'Rain':          ['rain',   '🌧️'],
+                'Rain showers':  ['rain',   '🌧️'],
+                'Snow':          ['cloudy', '❄️'],
+                'Thunderstorm':  ['storm',  '⛈️']
+            };
+            var LEVELS = { 'Low': 1, 'Moderate': 2, 'High': 3 };
+
+            function setTheme(name) {
+                $('wxCard').className = 'lc-weather lc-theme-' + name;
+            }
+            function weatherUnavailable() {
+                setTheme('fog');
+                $('wxIcon').textContent = '🌤️';
+                $('wxTemp').textContent = '--°';
+                $('wxCond').textContent = 'Weather unavailable';
+                $('wxWind').textContent = '--';
+                $('wxRain').textContent = '--';
+                $('wxMeter').className = 'lc-meter';
+                $('wxRisk').textContent = '';
+                $('wxAdvice').textContent = 'Could not reach the weather service. Check your internet connection, then pick a city again to retry.';
+                $('wxFoot').textContent = '';
+            }
+            function loadWeather() {
+                $('wxCond').textContent = 'Loading weather…';
+                fetch('/api/weather?city=' + encodeURIComponent($('wxCity').value),
+                      { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+                    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                    .then(function (w) {
+                        if (!w.available) { weatherUnavailable(); return; }
+                        var th = THEMES[w.condition] || ['cloudy', '🌤️'];
+                        setTheme(th[0]);
+                        $('wxIcon').textContent = th[1];
+                        $('wxTemp').textContent = Math.round(w.temperatureC) + '°';
+                        $('wxCond').textContent = w.condition;
+                        $('wxWind').textContent = Math.round(w.windKmh) + ' km/h';
+                        $('wxRain').textContent = w.rainNext3DaysMm + ' mm';
+                        $('wxMeter').className = 'lc-meter lvl-' + (LEVELS[w.rainRisk] || 1);
+                        $('wxMeter').setAttribute('aria-label', 'Rain risk: ' + w.rainRisk);
+                        $('wxRisk').textContent = 'Rain risk: ' + w.rainRisk;
+                        $('wxAdvice').textContent = w.advice + ' This is a simple indicator, not an official warning.';
+                        $('wxFoot').textContent = 'Data from ' + w.source + ', updated ' + clock(w.fetchedAt);
+                    })
+                    .catch(weatherUnavailable);
+            }
+
+            /* ---------------- earthquakes ---------------- */
+            function quakesMessage(text) {
+                var list = $('eqList');
+                list.textContent = '';
+                var m = document.createElement('div');
+                m.className = 'lc-empty';
+                m.textContent = text;
+                list.appendChild(m);
+            }
+            function loadQuakes() {
+                fetch('/api/earthquakes', { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+                    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                    .then(function (feed) {
+                        var quakes = feed.quakes || [];
+                        if (!feed.available) {
+                            quakesMessage('Could not reach the earthquake service. Check your internet connection, then reload the page.');
+                            return;
+                        }
+                        if (quakes.length === 0) {
+                            quakesMessage('No recent earthquakes of magnitude 3 or higher were reported for this region.');
+                            return;
+                        }
+                        $('eqRegion').textContent = feed.region;
+                        $('eqFoot').textContent = 'Data from ' + feed.source + ', updated ' + clock(feed.fetchedAt);
+
+                        var list = $('eqList');
+                        list.textContent = '';
+                        var bars = [];
+                        quakes.slice(0, 5).forEach(function (q) {
+                            var safeLink = q.url && q.url.indexOf('https://earthquake.usgs.gov/') === 0;
+                            var row = document.createElement(safeLink ? 'a' : 'div');
+                            row.className = 'lc-eq' + (q.magnitude >= 5 ? ' sev-high' : (q.magnitude >= 4 ? ' sev-mid' : ''));
+                            if (safeLink) { row.href = q.url; row.target = '_blank'; row.rel = 'noopener'; }
+
+                            var mag = document.createElement('span');
+                            mag.className = 'lc-eq-mag';
+                            mag.textContent = q.magnitude.toFixed(1);
+
+                            var body = document.createElement('span');
+                            body.className = 'lc-eq-body';
+                            var place = document.createElement('span');
+                            place.className = 'lc-eq-place';
+                            place.textContent = q.place;
+                            var meta = document.createElement('span');
+                            meta.className = 'lc-eq-meta';
+                            meta.textContent = ago(q.time) + ', depth ' + Math.round(q.depthKm) + ' km';
+                            var bar = document.createElement('span');
+                            bar.className = 'lc-eq-bar';
+                            var fill = document.createElement('i');
+                            bar.appendChild(fill);
+                            bars.push({ el: fill, pct: Math.min(100, Math.round((q.magnitude / 7) * 100)) });
+
+                            body.appendChild(place);
+                            body.appendChild(meta);
+                            body.appendChild(bar);
+                            row.appendChild(mag);
+                            row.appendChild(body);
+                            list.appendChild(row);
+                        });
+                        // let the bars grow from zero once they are on screen
+                        requestAnimationFrame(function () {
+                            requestAnimationFrame(function () {
+                                bars.forEach(function (b) { b.el.style.width = b.pct + '%'; });
+                            });
+                        });
+                    })
+                    .catch(function () {
+                        quakesMessage('Could not load earthquake data. Check your internet connection, then reload the page.');
+                    });
+            }
+
+            $('wxCity').addEventListener('change', loadWeather);
+            loadWeather();
+            loadQuakes();
+        })();
     </script>
 
 </body>
