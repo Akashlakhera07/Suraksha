@@ -114,12 +114,13 @@ public class CertificateController {
                 String certId = "SURAKSHA-" + module.getHazardCode() + "-" + String.format("%04d", user.getId());
 
                 model.addAttribute("module", module);
+                model.addAttribute("userName", user.getFullName());
                 model.addAttribute("score", post.getScorePercent().intValue());
                 model.addAttribute("issuedAt",
                                 post.getSubmittedAt() != null ? post.getSubmittedAt() : LocalDateTime.now());
                 model.addAttribute("certificateId", certId);
 
-                return "certificate-view";
+                return "certificate";
         }
 
         private AppUser getUser(UserDetails principal) {
