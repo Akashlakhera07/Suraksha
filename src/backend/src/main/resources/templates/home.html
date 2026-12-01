@@ -1194,26 +1194,83 @@
                 $('wxAdvice').textContent = 'Could not reach the weather service. Check your internet connection, then pick a city again to retry.';
                 $('wxFoot').textContent = '';
             }
+            function showWeather(w) {
+                var th = THEMES[w.condition] || ['cloudy', '🌤️'];
+                setTheme(th[0]);
+                $('wxIcon').textContent = th[1];
+                $('wxTemp').textContent = Math.round(w.temperatureC) + '°';
+                $('wxCond').textContent = w.condition;
+                $('wxWind').textContent = Math.round(w.windKmh) + ' km/h';
+                $('wxRain').textContent = w.rainNext3DaysMm + ' mm';
+                $('wxMeter').className = 'lc-meter lvl-' + (LEVELS[w.rainRisk] || 1);
+                $('wxMeter').setAttribute('aria-label', 'Rain risk: ' + w.rainRisk);
+                $('wxRisk').textContent = 'Rain risk: ' + w.rainRisk;
+                $('wxAdvice').textContent = w.advice + ' This is a simple indicator, not an official warning.';
+                $('wxFoot').textContent = 'Data from ' + w.source + ', updated ' + clock(w.fetchedAt);
+            }
+
+            /* Fallback: if our server cannot get weather (for example Open-Meteo limits the
+               shared IP address of a free host), ask Open-Meteo from this visitor's browser.
+               Same cities, wording and rain-risk rule as WeatherService.java. */
+            var CITIES = {
+                'Bhopal':  [23.2599, 77.4126],
+                'Delhi':   [28.6139, 77.2090],
+                'Mumbai':  [19.0760, 72.8777],
+                'Chennai': [13.0827, 80.2707],
+                'Kolkata': [22.5726, 88.3639]
+            };
+            function describe(code) {
+                if (typeof code !== 'number') return 'Unknown';
+                if (code === 0) return 'Clear sky';
+                if (code <= 3) return 'Partly cloudy';
+                if (code === 45 || code === 48) return 'Fog';
+                if (code >= 51 && code <= 57) return 'Drizzle';
+                if (code >= 61 && code <= 67) return 'Rain';
+                if (code >= 71 && code <= 77) return 'Snow';
+                if (code >= 80 && code <= 82) return 'Rain showers';
+                if (code >= 95) return 'Thunderstorm';
+                return 'Cloudy';
+            }
+            function loadWeatherFromBrowser(city) {
+                var c = CITIES[city];
+                if (!c) return Promise.reject(new Error('unknown city'));
+                var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + c[0] + '&longitude=' + c[1]
+                        + '&current=temperature_2m,wind_speed_10m,weather_code'
+                        + '&daily=precipitation_sum&forecast_days=3&timezone=auto';
+                return fetch(url)
+                    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                    .then(function (d) {
+                        if (!d.current || typeof d.current.temperature_2m !== 'number') throw new Error('unexpected data');
+                        var rain = 0;
+                        var days = (d.daily && d.daily.precipitation_sum) ? d.daily.precipitation_sum : [];
+                        days.forEach(function (x) { if (typeof x === 'number') rain += x; });
+                        rain = Math.round(rain * 10) / 10;
+                        var risk = rain >= 100 ? 'High' : (rain >= 40 ? 'Moderate' : 'Low');
+                        var advice = risk === 'High'
+                            ? 'Very heavy rain expected. Review flood safety steps and evacuation routes.'
+                            : (risk === 'Moderate'
+                                ? 'Significant rain expected. Keep drains and evacuation routes clear.'
+                                : 'No heavy rain expected in the next 3 days.');
+                        return {
+                            available: true, source: 'Open-Meteo', city: city,
+                            temperatureC: d.current.temperature_2m,
+                            windKmh: typeof d.current.wind_speed_10m === 'number' ? d.current.wind_speed_10m : 0,
+                            condition: describe(d.current.weather_code),
+                            rainNext3DaysMm: rain, rainRisk: risk, advice: advice,
+                            fetchedAt: new Date().toISOString()
+                        };
+                    });
+            }
+
             function loadWeather() {
+                var city = $('wxCity').value;
                 $('wxCond').textContent = 'Loading weather…';
-                fetch('/api/weather?city=' + encodeURIComponent($('wxCity').value),
+                fetch('/api/weather?city=' + encodeURIComponent(city),
                       { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
                     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-                    .then(function (w) {
-                        if (!w.available) { weatherUnavailable(); return; }
-                        var th = THEMES[w.condition] || ['cloudy', '🌤️'];
-                        setTheme(th[0]);
-                        $('wxIcon').textContent = th[1];
-                        $('wxTemp').textContent = Math.round(w.temperatureC) + '°';
-                        $('wxCond').textContent = w.condition;
-                        $('wxWind').textContent = Math.round(w.windKmh) + ' km/h';
-                        $('wxRain').textContent = w.rainNext3DaysMm + ' mm';
-                        $('wxMeter').className = 'lc-meter lvl-' + (LEVELS[w.rainRisk] || 1);
-                        $('wxMeter').setAttribute('aria-label', 'Rain risk: ' + w.rainRisk);
-                        $('wxRisk').textContent = 'Rain risk: ' + w.rainRisk;
-                        $('wxAdvice').textContent = w.advice + ' This is a simple indicator, not an official warning.';
-                        $('wxFoot').textContent = 'Data from ' + w.source + ', updated ' + clock(w.fetchedAt);
-                    })
+                    .then(function (w) { if (!w.available) throw new Error('server has no weather'); return w; })
+                    .catch(function () { return loadWeatherFromBrowser(city); })
+                    .then(function (w) { if ($('wxCity').value === city) showWeather(w); })
                     .catch(weatherUnavailable);
             }
 
